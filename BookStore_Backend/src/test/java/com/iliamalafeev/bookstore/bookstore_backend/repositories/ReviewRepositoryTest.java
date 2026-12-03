@@ -9,30 +9,22 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.jdbc.EmbeddedDatabaseConnection;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.test.context.jdbc.Sql;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @DataJpaTest
-//@Testcontainers
-//@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @AutoConfigureTestDatabase(connection = EmbeddedDatabaseConnection.H2)
 @Sql("/schema.sql")
 class ReviewRepositoryTest {
-
-//    @Container
-//    @ServiceConnection
-//    static PostgreSQLContainer<?> postgre = new PostgreSQLContainer<>("postgres:alpine");
 
     private Book book;
     private Review review1;
@@ -42,14 +34,13 @@ class ReviewRepositoryTest {
     private final BookRepository bookRepository;
 
     @Autowired
-    ReviewRepositoryTest(ReviewRepository reviewRepository, BookRepository bookRepository) {
+    ReviewRepositoryTest(final ReviewRepository reviewRepository, final BookRepository bookRepository) {
         this.reviewRepository = reviewRepository;
         this.bookRepository = bookRepository;
     }
 
     @BeforeEach
     void setUp() {
-
         book = new Book("Title", "Author", "Description", 10, 10, "encodedImage");
         book.setGenres(List.of(new Genre("Genre 1")));
 
@@ -59,15 +50,8 @@ class ReviewRepositoryTest {
         bookRepository.save(book);
     }
 
-//    @Test
-//    void connectionEstablished() {
-//        assertTrue(postgre.isCreated());
-//        assertTrue(postgre.isRunning());
-//    }
-
     @Test
-    public void save_shouldSaveReviewToDatabase() {
-
+    void save_shouldSaveReviewToDatabase() {
         Review savedReview = reviewRepository.save(review1);
 
         assertNotNull(savedReview);
@@ -81,7 +65,6 @@ class ReviewRepositoryTest {
 
     @Test
     void findAllByReviewedBookOrderByIdDesc_shouldReturnAllReviewsByReviewedBookOrderedByIdDescPaginated() {
-
         reviewRepository.save(review1);
         reviewRepository.save(review2);
 
@@ -96,7 +79,6 @@ class ReviewRepositoryTest {
 
     @Test
     void findByReviewedBook_shouldReturnAllReviewsByReviewedBookPaginated() {
-
         reviewRepository.save(review1);
         reviewRepository.save(review2);
 
@@ -110,7 +92,6 @@ class ReviewRepositoryTest {
 
     @Test
     void findByPersonEmailAndReviewedBook_shouldReturnReviewOptionalByPersonEmailAndReviewedBook() {
-
         reviewRepository.save(review1);
 
         Optional<Review> review = reviewRepository.findByPersonEmailAndReviewedBook("email1@email.com", book);
@@ -129,7 +110,6 @@ class ReviewRepositoryTest {
 
     @Test
     void findByPersonEmailAndReviewedBook_shouldReturnEmptyReviewOptionalIfPersonEmailIsIncorrect() {
-
         reviewRepository.save(review1);
 
         Optional<Review> reviewOptional1 = reviewRepository.findByPersonEmailAndReviewedBook("incorrectEmail@email.com", book);
@@ -140,13 +120,12 @@ class ReviewRepositoryTest {
 
     @Test
     void getAverageRatingByReviewedBook() {
-
         reviewRepository.save(review1);
         reviewRepository.save(review2);
 
         Double rating = reviewRepository.getAverageRatingByReviewedBook(book);
 
         assertNotNull(rating);
-        assertEquals(rating, (review1.getRating() + review2.getRating()) / 2);
+        assertEquals((review1.getRating() + review2.getRating()) / 2, rating);
     }
 }
